@@ -1,4 +1,5 @@
 import json
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -74,7 +75,7 @@ def post_bomguard(endpoint: str, payload: dict) -> dict:
     req = urllib.request.Request(
         f"{BASE_URL}/{endpoint}",
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json", "User-Agent": "KiCad-BOMGuard-Plugin/1.2"},
+        headers={"Content-Type": "application/json", "User-Agent": "KiCad-BOMGuard-Plugin/1.3"},
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=25) as resp:
@@ -100,6 +101,39 @@ def save_fixed_cpl_beside_board(board, fixed_csv: str) -> str:
     return str(out_path)
 
 
+def format_flagged_summary(rows: list[dict], limit: int = 6) -> list[str]:
+    flagged = []
+    for r in rows:
+        st = str(r.get("status", ""))
+        if st != "OK_BASIC":
+            hint = f" -> {r['alt_hint']}" if r.get("alt_hint") else ""
+            flagged.append(f"- {r.get('designator', '?')} ({r.get('value', '')}): {st}{hint}")
+    return flagged[:limit]
+
+
+def save_audit_report_beside_board(board, bom_data: dict, cpl_data: dict, pay_url: str) -> str:
+    if not hasattr(board, "GetFileName"):
+        return ""
+    pcb_file = str(board.GetFileName() or "").strip()
+    if not pcb_file:
+        return ""
+    s, cs = bom_data["summary"], cpl_data["summary"]
+    lines = [
+        "# BOMGuard PCBA Audit Report",
+        f"- BOM Lines: {s['total_lines']} (x{s['boards']} boards) | Extended: {s['extended_parts']} | Shortages: {s['shortages']} | Mismatches: {s['pkg_mismatches']}",
+        f"- Basic Swaps: {s['swappable_to_basic']} (Est. Savings: ${s['est_savings_usd']} USD)",
+        f"- CPL Rotations Adjusted: {cs['rotations_adjusted']}/{cs['total_rows']}",
+        f"- Checkout & Basic CSV: {pay_url}",
+        "",
+        "| Designator | Value | Package | LCSC | Stock | Status |",
+        "| :--- | :--- | :--- | :--- | ---: | :--- |",
+        *[f"| {r['designator']} | {r['value']} | {r['pkg']} | {r['current_lcsc']} | {r['stock']} | {r['status']} |" for r in bom_data.get("rows", [])],
+    ]
+    out_path = Path(pcb_file).parent / "bomguard_audit_report.md"
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return str(out_path)
+
+
 if pcbnew is not None:
     class BOMGuardKiCadPlugin(pcbnew.ActionPlugin):
         def defaults(self) -> None:
@@ -111,19 +145,25 @@ if pcbnew is not None:
         def Run(self) -> None:
             import wx
             board = pcbnew.GetBoard()
-            data = audit_with_bomguard(export_board_bom_csv(board), 5)
-            cpl = audit_cpl_with_bomguard(export_board_cpl_csv(board))
-            cpl_path = save_fixed_cpl_beside_board(board, cpl.get("fixedCsv", ""))
+            try:
+                data = audit_with_bomguard(export_board_bom_csv(board), 5)
+                cpl = audit_cpl_with_bomguard(export_board_cpl_csv(board))
+            except (urllib.error.URLError, OSError, ValueError) as exc:
+                wx.MessageBox(f"BOMGuard API request failed:\n{exc}", "BOMGuard PCBA Error", wx.OK | wx.ICON_ERROR)
+                return
             s, cs, o = data["summary"], cpl["summary"], data["order"]
             pay_url = f"{ROOT_URL}/?id={o['id']}&token={o['client_token']}"
-            cpl_line = f"\nSaved calibrated CPL: {cpl_path}" if cpl_path else ""
+            cpl_path = save_fixed_cpl_beside_board(board, cpl.get("fixedCsv", ""))
+            rep_path = save_audit_report_beside_board(board, data, cpl, pay_url)
+            flagged = format_flagged_summary(data.get("rows", []))
+            flag_block = ("\n\nFlagged Components:\n" + "\n".join(flagged)) if flagged else ""
+            files_block = "".join([f"\nSaved CPL: {cpl_path}" if cpl_path else "", f"\nSaved Report: {rep_path}" if rep_path else ""])
             msg = (
                 f"BOMGuard Live Audit ({s['total_lines']} BOM lines x 5 boards)\n"
-                f"Extended Parts (+$3 fee): {s['extended_parts']}\n"
-                f"Shortages / Out-of-Stock: {s['shortages']}\n"
-                f"Footprint Mismatches: {s['pkg_mismatches']}\n"
+                f"Extended Parts (+$3 fee): {s['extended_parts']} | Shortages: {s['shortages']} | Mismatches: {s['pkg_mismatches']}\n"
                 f"Basic Swaps Found: {s['swappable_to_basic']} (Est. Savings: ${s['est_savings_usd']} USD)\n"
-                f"CPL Rotations Adjusted: {cs['rotations_adjusted']}/{cs['total_rows']}{cpl_line}\n\n"
+                f"CPL Rotations Adjusted: {cs['rotations_adjusted']}/{cs['total_rows']}"
+                f"{flag_block}{files_block}\n\n"
                 f"Export PDF & Unlock JLCPCB Basic CSV:\n{pay_url}"
             )
             wx.MessageBox(msg, "BOMGuard PCBA Audit", wx.OK | wx.ICON_INFORMATION)

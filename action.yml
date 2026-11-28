@@ -13,18 +13,40 @@ inputs:
     description: Optional path to CPL/Centroid CSV file
     required: false
     default: ""
+  out_cpl:
+    description: Optional output path for calibrated JLCPCB CPL CSV
+    required: false
+    default: ""
   fail_on_shortage:
     description: Exit non-zero if any BOM line item has zero/insufficient JLCPCB stock
     required: false
     default: "false"
+outputs:
+  shortages:
+    description: Count of BOM lines with shortages or missing stock
+    value: ${{ steps.audit.outputs.shortages }}
+  extended_parts:
+    description: Count of Extended parts incurring $3 feeder fee
+    value: ${{ steps.audit.outputs.extended_parts }}
+  est_savings_usd:
+    description: Estimated USD feeder fee savings from Basic swaps
+    value: ${{ steps.audit.outputs.est_savings_usd }}
+  checkout_url:
+    description: Direct BOMGuard checkout and PDF report URL
+    value: ${{ steps.audit.outputs.checkout_url }}
+  cpl_adjusted:
+    description: Number of CPL components with adjusted rotation
+    value: ${{ steps.audit.outputs.cpl_adjusted }}
 runs:
   using: composite
   steps:
-    - name: Run BOMGuard Live Audit
+    - id: audit
+      name: Run BOMGuard Live Audit
       shell: bash
       run: |
         args=()
         if [ -n "${{ inputs.bom_path }}" ]; then args+=("${{ inputs.bom_path }}" --boards "${{ inputs.boards }}"); fi
         if [ -n "${{ inputs.cpl_path }}" ]; then args+=(--cpl "${{ inputs.cpl_path }}"); fi
+        if [ -n "${{ inputs.out_cpl }}" ]; then args+=(--out-cpl "${{ inputs.out_cpl }}"); fi
         if [ "${{ inputs.fail_on_shortage }}" = "true" ]; then args+=(--fail-on-shortage); fi
         python3 "${{ github.action_path }}/bomguard_cli.py" "${args[@]}"

@@ -23,9 +23,10 @@ Requires only Python 3.9+ standard library:
 
 ```bash
 python bomguard_cli.py sample_kicad_bom.csv --boards 5 --cpl sample_kicad_cpl.csv --out-cpl cpl_fixed.csv --out-bom bom_fixed.csv --wait-pay
+python bomguard_cli.py sample_kicad_bom.csv --cpl sample_kicad_cpl.csv --json
 ```
 
-CLI prints a direct checkout link (`https://bomguard-pcba.up.railway.app/?id=...&token=...`), optionally waits for VietQR confirmation with `--wait-pay` to download the Basic-optimized CSV, and writes a Markdown report automatically to `$GITHUB_STEP_SUMMARY` inside GitHub Actions.
+CLI prints a direct checkout link (`https://bomguard-pcba.up.railway.app/?id=...&token=...`), supports machine-readable `--json` output, optionally waits for VietQR confirmation with `--wait-pay`, writes both BOM and CPL Markdown tables to `$GITHUB_STEP_SUMMARY`, and exports `$GITHUB_OUTPUT` metrics (`shortages`, `extended_parts`, `est_savings_usd`, `checkout_url`, `cpl_adjusted`).
 
 Example live output:
 
@@ -58,14 +59,15 @@ curl -X POST https://bomguard-pcba.up.railway.app/api/v1/audit-bom \
 ## 3. KiCad Action Plugin & GitHub Action (CI/CD)
 
 ### KiCad 7/8/9 Native Plugin
-Copy `kicad_plugin/bomguard_action.py` into your KiCad `scripting/plugins/` directory and click **Tools → External Plugins → BOMGuard JLCPCB Live Audit** inside PCBNew to audit both BOM stock/Basic swaps and CPL component rotations in one click.
+Copy `kicad_plugin/bomguard_action.py` into your KiCad `scripting/plugins/` directory and click **Tools → External Plugins → BOMGuard JLCPCB Live Audit** inside PCBNew to audit BOM stock/Basic swaps/MLCC DC-bias and CPL component rotations in one click, saving `cpl_jlcpcb_fixed.csv` and `bomguard_audit_report.md` beside your `.kicad_pcb` file.
 
 ### GitHub Action for Hardware Repositories
 ```yaml
-- uses: trvietbao/jlcpcb-bomguard@main
+- uses: trvietbao/jlcpcb-bomguard@v1.3.0
   with:
     bom_path: hardware/production/bom.csv
     cpl_path: hardware/production/cpl.csv
+    out_cpl: hardware/production/cpl_jlcpcb_fixed.csv
     boards: 10
     fail_on_shortage: true
 ```
