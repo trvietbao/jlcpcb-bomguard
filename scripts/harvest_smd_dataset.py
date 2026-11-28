@@ -17,7 +17,15 @@ QUERIES = [
     ("usb type-c", "Connector-USB"),
     ("stm32", "MCU-ARM"),
     ("esp32", "MCU-Wireless"),
+    ("esp32-c3", "MCU-Wireless"),
+    ("rp2040", "MCU-ARM"),
     ("ch340", "Interface-UART"),
+    ("schottky diode", "Discrete-Diode"),
+    ("crystal 3225", "Timing-Crystal"),
+    ("capacitor 0805", "Passive-MLCC"),
+    ("resistor 0805", "Passive-Resistor"),
+    ("led 0603", "Opto-LED"),
+    ("opamp soic-8", "Analog-OpAmp"),
 ]
 
 
@@ -108,7 +116,7 @@ def write_outputs(root: Path, rows: list[dict]) -> dict:
 
 def main() -> None:
     root = Path(__file__).resolve().parent.parent
-    rows = collect_records(320)
+    rows = collect_records(360)
     summary = write_outputs(root, rows)
     print(json.dumps(summary, indent=2))
 

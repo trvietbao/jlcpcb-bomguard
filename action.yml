@@ -1,17 +1,30 @@
 name: BOMGuard JLCPCB Live Audit
-description: Audit KiCad/Altium/EasyEDA BOM CSV against live JLCPCB SMT stock, SMD footprints, and Basic-part feeder fees
+description: Audit KiCad/Altium/EasyEDA BOM and CPL CSVs against live JLCPCB SMT stock, SMD footprints, MLCC DC-Bias, and CPL rotation rules
 inputs:
   bom_path:
     description: Path to BOM CSV file
-    required: true
+    required: false
+    default: ""
   boards:
     description: Number of boards to assemble
     required: false
     default: "5"
+  cpl_path:
+    description: Optional path to CPL/Centroid CSV file
+    required: false
+    default: ""
+  fail_on_shortage:
+    description: Exit non-zero if any BOM line item has zero/insufficient JLCPCB stock
+    required: false
+    default: "false"
 runs:
   using: composite
   steps:
     - name: Run BOMGuard Live Audit
       shell: bash
       run: |
-        python3 "${{ github.action_path }}/bomguard_cli.py" "${{ inputs.bom_path }}" --boards "${{ inputs.boards }}"
+        args=()
+        if [ -n "${{ inputs.bom_path }}" ]; then args+=("${{ inputs.bom_path }}" --boards "${{ inputs.boards }}"); fi
+        if [ -n "${{ inputs.cpl_path }}" ]; then args+=(--cpl "${{ inputs.cpl_path }}"); fi
+        if [ "${{ inputs.fail_on_shortage }}" = "true" ]; then args+=(--fail-on-shortage); fi
+        python3 "${{ github.action_path }}/bomguard_cli.py" "${args[@]}"

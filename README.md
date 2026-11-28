@@ -21,7 +21,7 @@ General-purpose AI coding/hardware assistants do not have live access to JLCPCB'
 Requires only Python 3.9+ standard library:
 
 ```bash
-python bomguard_cli.py sample_kicad_bom.csv --boards 5
+python bomguard_cli.py sample_kicad_bom.csv --boards 5 --cpl sample_kicad_cpl.csv --out-cpl cpl_fixed.csv
 ```
 
 Example live output:
@@ -55,14 +55,16 @@ curl -X POST https://bomguard-pcba.up.railway.app/api/v1/audit-bom \
 ## 3. KiCad Action Plugin & GitHub Action (CI/CD)
 
 ### KiCad 7/8/9 Native Plugin
-Copy `kicad_plugin/bomguard_action.py` into your KiCad `scripting/plugins/` directory and click **Tools → External Plugins → BOMGuard JLCPCB Live Audit** inside PCBNew.
+Copy `kicad_plugin/bomguard_action.py` into your KiCad `scripting/plugins/` directory and click **Tools → External Plugins → BOMGuard JLCPCB Live Audit** inside PCBNew to audit both BOM stock/Basic swaps and CPL component rotations in one click.
 
 ### GitHub Action for Hardware Repositories
 ```yaml
 - uses: trvietbao/jlcpcb-bomguard@main
   with:
     bom_path: hardware/production/bom.csv
+    cpl_path: hardware/production/cpl.csv
     boards: 10
+    fail_on_shortage: true
 ```
 
 ---

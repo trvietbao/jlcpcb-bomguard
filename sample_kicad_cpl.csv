@@ -1,0 +1,5 @@
+Designator,Package,Mid X,Mid Y,Layer,Rotation
+U1,SOT-223,12.50,10.00,Top,0
+D1,SOD-123,20.00,15.00,Bottom,90
+R1,R_0603,24.00,12.00,Top,0
+C1,C_0603,28.00,12.00,Top,90

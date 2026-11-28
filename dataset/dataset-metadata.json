@@ -6,6 +6,37 @@
       "name": "CC0-1.0"
     }
   ],
+  "keywords": [
+    "electronics",
+    "manufacturing",
+    "engineering",
+    "tabular"
+  ],
   "subtitle": "Live SMT stock, price tiers, and Basic vs Extended part dataset",
-  "description": "Empirical snapshot of over 300 surface-mount (SMD) electronic components across 8 categories (ARM/RISC-V/Wi-Fi MCUs, LDOs, Buck converters, MOSFETs, inductors, MLCC capacitors, and chip resistors) queried from JLCPCB SMT assembly inventory.\n\nIncludes LCSC part numbers, manufacturer part numbers (MPN), footprint packages, library tier (Basic $0 feeder fee vs. Extended $3.00 feeder fee), live warehouse stock counts, and multi-tier unit pricing (1+, 100+, 1000+).\n\nTools & Live BOM Verifier:\n- Live PCBA BOM Stock & Extended-Fee Auditor: https://bomguard-pcba.up.railway.app\n- Open-Source CLI & 12h MCU Stock Tracker: https://github.com/trvietbao/jlcpcb-bomguard"
+  "description": "Empirical snapshot of 360 surface-mount (SMD) electronic components across 20 hardware categories (ARM/RISC-V/Wi-Fi MCUs, LDOs, Buck converters, MOSFETs, Schottky diodes, crystals, op-amps, LEDs, USB-C, inductors, MLCC capacitors, and chip resistors) queried from JLCPCB SMT assembly inventory.\n\nIncludes LCSC part numbers, manufacturer part numbers (MPN), footprint packages, library tier (Basic $0 feeder fee vs. Extended $3.00 feeder fee), live warehouse stock counts, and multi-tier unit pricing (1+, 100+, 1000+).\n\nTools & Live BOM/CPL Verifier:\n- Live PCBA BOM & CPL Stock/Rotation Auditor (PDF Report Export): https://bomguard-pcba.up.railway.app\n- Open-Source CLI, KiCad Plugin, GitHub Action & 12h MCU Stock Tracker: https://github.com/trvietbao/jlcpcb-bomguard",
+  "resources": [
+    {
+      "path": "jlcpcb_smd_300_benchmark.csv",
+      "description": "360 live JLCPCB SMT inventory records with library tier, feeder fee, warehouse stock, and multi-tier unit pricing.",
+      "schema": {
+        "fields": [
+          {"name": "lcsc_code", "description": "Unique LCSC component identifier (e.g. C25804)", "type": "string"},
+          {"name": "mpn", "description": "Manufacturer part number", "type": "string"},
+          {"name": "brand", "description": "Component manufacturer name", "type": "string"},
+          {"name": "category", "description": "Hardware component category", "type": "string"},
+          {"name": "package", "description": "SMD footprint package (e.g. 0603, SOT-23, QFN-48)", "type": "string"},
+          {"name": "library_tier", "description": "JLCPCB SMT library tier (Basic or Extended)", "type": "string"},
+          {"name": "feeder_fee_usd", "description": "JLCPCB SMT feeder loading fee per unique part in USD (0.0 or 3.0)", "type": "number"},
+          {"name": "stock_count", "description": "Live JLCPCB Shenzhen warehouse SMT stock count", "type": "integer"},
+          {"name": "price_1_usd", "description": "Unit price at quantity 1+ in USD", "type": "number"},
+          {"name": "price_100_usd", "description": "Unit price at quantity 100+ in USD", "type": "number"},
+          {"name": "price_1000_usd", "description": "Unit price at quantity 1000+ in USD", "type": "number"}
+        ]
+      }
+    },
+    {
+      "path": "summary_metrics.json",
+      "description": "Aggregate counts and stock anomaly statistics for the 360-part snapshot."
+    }
+  ]
 }
