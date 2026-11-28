@@ -1,0 +1,9 @@
+{
+  "total_components": 229,
+  "basic_count": 49,
+  "extended_count": 180,
+  "extended_ratio_pct": 78.6,
+  "zero_stock_count": 24,
+  "low_stock_anomalies": 31,
+  "median_unit_price_usd": 0.0414
+}

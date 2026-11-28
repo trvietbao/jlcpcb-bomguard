@@ -1,0 +1,15 @@
+{
+  "id": "vietbaor/jlcpcb-pcba-smt-feeder-cost-stock-eda-2026",
+  "title": "JLCPCB PCBA SMT Feeder Cost & Stock Anomaly EDA",
+  "code_file": "jlcpcb_smt_cost_eda.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "false",
+  "enable_gpu": "false",
+  "enable_internet": "false",
+  "dataset_sources": [
+    "vietbaor/jlcpcb-smt-pcba-stock-pricing-benchmark-2026"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}
