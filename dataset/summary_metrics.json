@@ -1,9 +1,9 @@
 {
-  "total_components": 360,
-  "basic_count": 54,
-  "extended_count": 306,
-  "extended_ratio_pct": 85.0,
-  "zero_stock_count": 65,
-  "low_stock_anomalies": 48,
+  "total_components": 500,
+  "basic_count": 74,
+  "extended_count": 426,
+  "extended_ratio_pct": 85.2,
+  "zero_stock_count": 100,
+  "low_stock_anomalies": 64,
   "median_unit_price_usd": 0.0399
 }

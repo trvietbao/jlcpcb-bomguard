@@ -1,7 +1,8 @@
 # JLCPCB BOMGuard — Live SMT Stock Auditor & Extended-Fee Optimizer
 
-**Web App & Instant CSV Optimizer:** [https://bomguard-pcba.up.railway.app](https://bomguard-pcba.up.railway.app)  
-**Live Popular MCU & Power IC Stock Tracker (Updated Every 12h):** [LIVE_MCU_STOCK.md](./LIVE_MCU_STOCK.md)
+**Web App & Instant CSV Optimizer (EN/VI · `.csv`/`;`/TSV upload · PDF Export):** [https://bomguard-pcba.up.railway.app](https://bomguard-pcba.up.railway.app)  
+**Live Popular MCU & Power IC Stock Tracker (Auto-refreshed every 12h):** [LIVE_MCU_STOCK.md](./LIVE_MCU_STOCK.md)  
+**Empirical JLCPCB Dataset (Kaggle):** [jlcpcb-smt-pcba-stock-pricing-benchmark-2026](https://www.kaggle.com/datasets/vietbaor/jlcpcb-smt-pcba-stock-pricing-benchmark-2026)
 
 ---
 
@@ -21,8 +22,10 @@ General-purpose AI coding/hardware assistants do not have live access to JLCPCB'
 Requires only Python 3.9+ standard library:
 
 ```bash
-python bomguard_cli.py sample_kicad_bom.csv --boards 5 --cpl sample_kicad_cpl.csv --out-cpl cpl_fixed.csv
+python bomguard_cli.py sample_kicad_bom.csv --boards 5 --cpl sample_kicad_cpl.csv --out-cpl cpl_fixed.csv --out-bom bom_fixed.csv --wait-pay
 ```
+
+CLI prints a direct checkout link (`https://bomguard-pcba.up.railway.app/?id=...&token=...`), optionally waits for VietQR confirmation with `--wait-pay` to download the Basic-optimized CSV, and writes a Markdown report automatically to `$GITHUB_STEP_SUMMARY` inside GitHub Actions.
 
 Example live output:
 

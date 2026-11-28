@@ -26,6 +26,14 @@ QUERIES = [
     ("resistor 0805", "Passive-Resistor"),
     ("led 0603", "Opto-LED"),
     ("opamp soic-8", "Analog-OpAmp"),
+    ("can transceiver", "Interface-CAN"),
+    ("rs485 transceiver", "Interface-RS485"),
+    ("microsd connector", "Connector-Storage"),
+    ("spi flash w25q", "Memory-Flash"),
+    ("ferrite bead 0603", "Passive-Ferrite"),
+    ("tvs diode esd", "Protection-TVS"),
+    ("tactile switch smd", "ElectroMech-Switch"),
+    ("oscillator 2520", "Timing-Oscillator"),
 ]
 
 
@@ -57,7 +65,7 @@ def extract_tier_prices(prices: list[dict]) -> tuple[float, float, float]:
     return round(p1, 5), round(p100, 5), round(p1000, 5)
 
 
-def collect_records(target_count: int = 360) -> list[dict]:
+def collect_records(target_count: int = 500) -> list[dict]:
     seen = set()
     rows = []
     for lib_mode in ("", "base"):
@@ -116,7 +124,7 @@ def write_outputs(root: Path, rows: list[dict]) -> dict:
 
 def main() -> None:
     root = Path(__file__).resolve().parent.parent
-    rows = collect_records(360)
+    rows = collect_records(500)
     summary = write_outputs(root, rows)
     print(json.dumps(summary, indent=2))
 
