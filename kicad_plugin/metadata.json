@@ -1,0 +1,25 @@
+{
+  "$schema": "https://go.kicad.org/pcm/schemas/v1",
+  "name": "BOMGuard JLCPCB Live Audit",
+  "description": "Live JLCPCB SMT stock, Extended-to-Basic $3 fee optimizer, MLCC DC-Bias & CPL rotation audit",
+  "description_full": "Audits KiCad PCB BOM & CPL directly against live JLCPCB Shenzhen SMT warehouse inventory, flags out-of-stock parts, SMD footprint mismatches, Class-II MLCC DC-bias derating, and CPL rotation offsets.",
+  "identifier": "com.github.trvietbao.jlcpcb-bomguard",
+  "type": "plugin",
+  "author": {
+    "name": "Tran Viet Bao",
+    "contact": {
+      "web": "https://github.com/trvietbao/jlcpcb-bomguard"
+    }
+  },
+  "license": "MIT",
+  "resources": {
+    "homepage": "https://bomguard-pcba.up.railway.app"
+  },
+  "versions": [
+    {
+      "version": "1.2.1",
+      "status": "stable",
+      "kicad_version": "7.0"
+    }
+  ]
+}
