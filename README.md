@@ -52,7 +52,22 @@ curl -X POST https://bomguard-pcba.up.railway.app/api/v1/audit-bom \
 
 ---
 
-## 3. Dành cho Kỹ sư Mạch in & Nhúng tại Việt Nam
+## 3. KiCad Action Plugin & GitHub Action (CI/CD)
+
+### KiCad 7/8/9 Native Plugin
+Copy `kicad_plugin/bomguard_action.py` into your KiCad `scripting/plugins/` directory and click **Tools → External Plugins → BOMGuard JLCPCB Live Audit** inside PCBNew.
+
+### GitHub Action for Hardware Repositories
+```yaml
+- uses: trvietbao/jlcpcb-bomguard@main
+  with:
+    bom_path: hardware/production/bom.csv
+    boards: 10
+```
+
+---
+
+## 4. Dành cho Kỹ sư Mạch in & Nhúng tại Việt Nam
 
 * Kiểm tra trực tiếp tồn kho SMT thật tại nhà máy JLCPCB cho file BOM xuất từ **KiCad, Altium Designer, EasyEDA**.
 * Phát hiện ngay linh kiện hết hàng (`0 stock`), lệch kiểu chân hàn SMD (`0402`/`0603`/`0805`) và tự động đổi các mã `Extended` sang `Basic Part` để tiết kiệm `76.500 VNĐ` phí nạp feeder trên mỗi dòng linh kiện.

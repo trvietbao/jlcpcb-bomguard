@@ -6,6 +6,6 @@
       "name": "CC0-1.0"
     }
   ],
-  "subtitle": "Live SMT stock, volume price tiers, and Basic vs Extended ($3 fee) classifications",
+  "subtitle": "Live SMT stock, price tiers, and Basic vs Extended part dataset",
   "description": "Empirical snapshot of over 300 surface-mount (SMD) electronic components across 8 categories (ARM/RISC-V/Wi-Fi MCUs, LDOs, Buck converters, MOSFETs, inductors, MLCC capacitors, and chip resistors) queried from JLCPCB SMT assembly inventory.\n\nIncludes LCSC part numbers, manufacturer part numbers (MPN), footprint packages, library tier (Basic $0 feeder fee vs. Extended $3.00 feeder fee), live warehouse stock counts, and multi-tier unit pricing (1+, 100+, 1000+).\n\nTools & Live BOM Verifier:\n- Live PCBA BOM Stock & Extended-Fee Auditor: https://bomguard-pcba.up.railway.app\n- Open-Source CLI & 12h MCU Stock Tracker: https://github.com/trvietbao/jlcpcb-bomguard"
 }

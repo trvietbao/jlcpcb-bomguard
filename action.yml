@@ -1,0 +1,17 @@
+name: BOMGuard JLCPCB Live Audit
+description: Audit KiCad/Altium/EasyEDA BOM CSV against live JLCPCB SMT stock, SMD footprints, and Basic-part feeder fees
+inputs:
+  bom_path:
+    description: Path to BOM CSV file
+    required: true
+  boards:
+    description: Number of boards to assemble
+    required: false
+    default: "5"
+runs:
+  using: composite
+  steps:
+    - name: Run BOMGuard Live Audit
+      shell: bash
+      run: |
+        python3 "${{ github.action_path }}/bomguard_cli.py" "${{ inputs.bom_path }}" --boards "${{ inputs.boards }}"
